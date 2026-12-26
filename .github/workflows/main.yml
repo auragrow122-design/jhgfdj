@@ -1,63 +1,36 @@
 name: Build ASXAR
 
-on:
-  push:
-    branches: [ main ]
-  pull_request:
-    branches: [ main ]
-  workflow_dispatch:
+on: [push, pull_request, workflow_dispatch]
 
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Show repository structure
+      - name: Fayllar borligini tekshirish
         run: |
-          echo "=== PWD ==="
-          pwd
-          echo "=== ROOT FILES ==="
           ls -la
-          echo "=== TREE (maxdepth 4) ==="
-          find . -maxdepth 4 -type f | sort
-          echo "=== build.gradle ==="
-          cat build.gradle || echo "NO build.gradle in root"
-          echo "=== settings.gradle ==="
-          cat settings.gradle || echo "NO settings.gradle in root"
+          test -f build.gradle || (echo "XATO: build.gradle rootda yo'q" && exit 1)
+          test -f src/main/java/dev/asxar/AsxarClient.java || (echo "XATO: AsxarClient.java yo'q" && exit 1)
 
-      - name: Set up JDK 21
-        uses: actions/setup-java@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.12'
 
-      - name: Build with Gradle
-        run: gradle build --stacktrace --info
+      - name: Build
+        run: gradle build --stacktrace
 
-      - name: Show build output
-        run: |
-          echo "=== build/libs ==="
-          ls -lah build/libs/ || echo "build/libs NOT FOUND"
-          echo "=== all build dirs ==="
-          find build -maxdepth 3 -type d 2>/dev/null || true
-          echo "=== all jars ==="
-          find . -name "*.jar" -type f 2>/dev/null || true
+      - name: Jar borligini ko'rsatish
+        run: ls -lah build/libs/
 
-      - name: Upload JAR artifact
-        if: always()
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
           name: asxar-jar
-          path: |
-            build/libs/*.jar
-            **/*.jar
-          if-no-files-found: warn
-          retention-days: 30
+          path: build/libs/*.jar
+          if-no-files-found: error
