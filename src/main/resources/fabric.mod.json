@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "asxar",
+  "version": "${version}",
+  "name": "ASXAR",
+  "description": "ASXAR client — combat, render, optimization, auth.",
+  "authors": ["ASXAR"],
+  "contact": {},
+  "license": "All-Rights-Reserved",
+  "icon": "assets/asxar/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["dev.asxar.AsxarClient"]
+  },
+  "mixins": [
+    "asxar.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.9",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
